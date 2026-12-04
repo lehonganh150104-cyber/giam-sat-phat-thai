@@ -1928,7 +1928,7 @@ const CBAM_MARK=y=>y<=2026?10:y===2027?20:30; // mark-up on default values for i
 const CB={fac:null,vol:null,dir:null,elec:null,dv:null,bm:null,cscf:1,ded:false,last:null};
 RENDER.cbam=function(){
   const ok=a=>a.s!=='electricity-generation';if(CB.fac==null||!ok(byId(CB.fac)))CB.fac=DATA.assets.filter(a=>a.e>0&&ok(a)).sort((a,b)=>b.e-a.e)[0].id;const a=byId(CB.fac);const c=S.cbam;
-  const inp=(id,lab,val,st='any')=>`<label>${lab}<input type="number" min="0" step="${st}" id="${id}" value="${val??''}"></label>`;
+  const inp=(id,lab,val,st='any')=>`<label>${lab}<input type="number" min="0" step="${st}" id="${id}" value="${val==null||val===''?'':(typeof val==='number'?+val.toPrecision(6):val)}"></label>`;
   $('v-cbam').innerHTML=vhead(t('grp.tools'),t('nav.cbam'),t('cb.D')+' '+qi('cbam'))+`<div class="callout warn" style="margin-bottom:12px">${t('cb.disc')}</div><div class="row2"><div class="card"><div class="form"><label style="grid-column:1/-1">${t('facility')}<select id="bFac">${facOptions(ok,CB.fac)}</select></label>
    ${inp('bVol',t('cb.vol'),CB.vol)}${inp('bDir',t('cb.dir'),CB.dir!=null?+CB.dir.toFixed(4):a.ef)}${a.s==='cement'?inp('bElec',t('cb.elec'),CB.elec!=null?+CB.elec.toFixed(4):0.1):''}
    ${inp('bDv',t('cb.dv'),CB.dv)}${inp('bBm',t('cb.bm'),CB.bm)}${inp('bCscf',t('cb.cscf'),CB.cscf)}
