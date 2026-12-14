@@ -799,7 +799,7 @@ const T={
 "src.ct":["Phát thải theo năm, sản lượng, công suất, hệ số phát thải, mức tin cậy","Yearly emissions, output, capacity, emission factor, confidence"],
 "src.s5p":["Mật độ cột NO2 trung bình tháng quanh nhà máy","Monthly mean NO2 column around the plant"],"src.s5pOff":["chưa kết nối khóa Copernicus","Copernicus key not connected yet"],
 "src.ipcc":["Nhiệt trị và hệ số phát thải mặc định của nhiên liệu, quá trình","Default heating values and emission factors"],
-"src.gridN":["Hệ số lưới điện Việt Nam","Vietnam grid emission factor"],"src.grid":["Hệ số đang dùng: {g} t CO2/MWh (sửa ở Cài đặt)","Factor in use: {g} t CO2/MWh (edit in Settings)"],
+"src.gridN":["Hệ số lưới điện Việt Nam","Vietnam grid emission factor"],"src.grid":["Hệ số đang dùng: {g} t CO2/MWh. Mặc định 0,6187 là hệ số năm 2024 theo Công văn 11232/BNNMT-BĐKH ngày 30/9/2026 (năm 2023: 0,6592). Sửa ở Cài đặt.","Factor in use: {g} t CO2/MWh. Default 0.6187 is the 2024 factor per Official Letter 11232/BNNMT-BDKH of 30 Sep 2026 (2023: 0.6592). Edit in Settings."],
 "src.cbam":["Lộ trình, mức chuẩn, giá trị mặc định CBAM","CBAM phase-in, benchmarks, default values"],"src.trN":["Quy tắc điểm tin cậy của nền tảng","Platform trust-score rules"],"src.tr":["Điểm tin cậy và cờ cảnh báo từng cơ sở","Trust score and flags per site"],
 "src.ne":["Đường biên và bản đồ nền","Borders and base map"],
 "src.lic.cop":["Dữ liệu mở Copernicus, ghi nguồn","Copernicus open data, attribution"],"src.lic.ref":["Tài liệu tham chiếu","Reference document"],"src.lic.set":["Giá trị cài đặt, có thể sửa","Configurable setting"],"src.lic.own":["Của nền tảng, © Lê Hồng Anh","Platform's own, © Le Hong Anh"],"src.lic.pd":["Phạm vi công cộng","Public domain"],
@@ -1031,7 +1031,7 @@ const T={
 "io.fuelEq":["{f} (quy đổi)","{f} (equivalent)"],"io.heat":["Nhiệt năng nhiên liệu","Fuel heat input"],"io.gen":["Điện phát","Power generated"],"io.hr":["Suất hao nhiệt","Heat rate"],"io.eff":["Hiệu suất","Efficiency"],
 "io.nP":["Quy đổi ngược từ phát thải với {f} ({e} t CO2e/TJ, nhiệt trị {n} TJ/kt).","Back-calculated from emissions assuming {f} ({e} t CO2e/TJ, {n} TJ/kt)."],
 "io.ore":["Quặng sắt","Iron ore"],"io.coke":["Than luyện kim","Coking coal"],"io.lime":["Đá vôi","Limestone"],"io.scrap":["Thép phế","Scrap steel"],"io.elec":["Điện tiêu thụ","Electricity use"],"io.steel":["Thép thô","Crude steel"],
-"io.nBF":["Định mức lò cao tham khảo worldsteel, chỉnh ở Cài đặt.","Blast furnace norms from worldsteel references, editable in Settings."],"io.nEAF":["Định mức lò điện tham khảo, chỉnh ở Cài đặt.","Arc furnace reference norms, editable in Settings."],
+"io.nBF":["Định mức lò cao tham khảo worldsteel, chỉnh ở Cài đặt.","Blast furnace norms from worldsteel references, editable in Settings."],"io.nEAF":["Định mức lò điện trung bình thế giới theo worldsteel (0,71 t thép phế và 2,3 GJ điện mỗi tấn thép, ngoài ra còn quặng sắt hoặc sắt xốp), chỉnh ở Cài đặt.","World average arc furnace norms from worldsteel (0.71 t scrap and 2.3 GJ power per tonne of steel, plus iron ore or DRI), editable in Settings."],
 "io.meal":["Phối liệu","Raw meal"],"io.kilnCoal":["Than đốt lò","Kiln coal"],"io.add":["Phụ gia","Additives"],"io.cement":["Xi măng","Cement"],"io.clinker":["Clinker","Clinker"],
 "io.procShare":["Quá trình nung chiếm khoảng {p}%","Calcination makes up about {p}%"],
 "io.nC":["Hệ số {ef} t CO2e/t xi măng; clinker {c} t CO2/t; nhiệt nung {g} GJ/t clinker.","Factor {ef} t CO2e/t cement; clinker {c} t CO2/t; kiln heat {g} GJ/t clinker."],
@@ -1183,7 +1183,7 @@ const T={
 // ---- glossary ----
 "g.co2e.t":["CO2 tương đương (CO2e)","CO2 equivalent (CO2e)"],"g.co2e.d":["Cách cộng nhiều loại khí nhà kính về một đơn vị chung, quy theo mức gây nóng của CO2.","A way to add different greenhouse gases in one unit, scaled to CO2's warming effect."],"g.co2e.x":["1 tấn CH4 ≈ 28 tấn CO2e (AR5)","1 t CH4 ≈ 28 t CO2e (AR5)"],
 "g.s1.t":["Phạm vi 1","Scope 1"],"g.s1.d":["Phát thải trực tiếp tại nhà máy: đốt nhiên liệu và phản ứng trong sản xuất.","Direct emissions on site: fuel burning and production reactions."],"g.s1.x":["Đốt than ở lò hơi, nung đá vôi ra clinker","Coal in boilers, limestone turned into clinker"],
-"g.s2.t":["Phạm vi 2","Scope 2"],"g.s2.d":["Phát thải gián tiếp từ điện mua của lưới, phát ra ở nhà máy điện khác.","Indirect emissions from purchased grid power, released at other power plants."],"g.s2.x":["1.000 MWh × 0,6592 = 659 t CO2","1,000 MWh × 0.6592 = 659 t CO2"],
+"g.s2.t":["Phạm vi 2","Scope 2"],"g.s2.d":["Phát thải gián tiếp từ điện mua của lưới, phát ra ở nhà máy điện khác.","Indirect emissions from purchased grid power, released at other power plants."],"g.s2.x":["1.000 MWh × 0,6187 = 619 t CO2","1,000 MWh × 0.6187 = 619 t CO2"],
 "g.ef.t":["Hệ số phát thải","Emission factor"],"g.ef.d":["Lượng khí thải ra trên mỗi đơn vị hoạt động, như mỗi MWh điện hay mỗi tấn sản phẩm.","Emissions per unit of activity, such as per MWh or per tonne of product."],
 "g.intensity.t":["Cường độ phát thải","Emissions intensity"],"g.intensity.d":["Phát thải chia cho sản lượng; càng thấp càng hiệu quả.","Emissions divided by output; lower means more efficient."],
 "g.gwp.t":["GWP","GWP"],"g.gwp.d":["Tiềm năng nóng lên toàn cầu: 1 tấn khí gây nóng bằng bao nhiêu tấn CO2 trong 100 năm. Các bộ AR4, AR5, AR6 của IPCC cho số hơi khác nhau.","Global warming potential: how many tonnes of CO2 one tonne of a gas equals over 100 years. IPCC sets AR4, AR5 and AR6 differ slightly."],
@@ -1315,19 +1315,21 @@ const shortName=n=>String(n).replace(/ (power station|Power Generation Complex|P
 const GRP=[[/^Vietnam Electricity|^EVNGENCO|^Power Generation 3/,'grp.evn'],[/^Vietnam National Coal|VVMI|VVVMI/,'grp.tkv'],[/^PetroVietnam|^Vietnam Oil and Gas/,'grp.pvn'],[/^Vicem|^Bim Son Cement|^Vietnam Cement Industry/,'grp.vicem'],[/^Hoa Phat/,'grp.hpg'],[/Formosa/,'grp.formosa'],[/VAS/,'grp.vas'],[/^Vissai/,'grp.vissai'],[/^Song Lam/,'grp.songlam'],[/^Pomina/,'grp.pomina']];
 const grpOf=o=>{if(!o)return t('ownerUnknown');for(const [re,k] of GRP)if(re.test(o))return t(k);return o;};
 
-const DEFAULTS={match:20,zRep:10,uncB:100,sgMax:0.7,unit:'Mt',gwp:'AR5',grid:0.6592,theme:'',cur:'VND',
+const DEFAULTS={match:20,zRep:10,uncB:100,sgMax:0.7,unit:'Mt',gwp:'AR5',grid:0.6187,theme:'',cur:'VND',
   fx:{usd:26300,eur:30500},
   unc:{'very high':10,'high':20,'medium':35,'low':50,'very low':75,'':60},
   fuels:[{k:'anthracite',ncv:26.7,co2:98300,ch4:1,n2o:1.5},{k:'bituminous',ncv:25.8,co2:94600,ch4:1,n2o:1.5},{k:'subbit',ncv:18.9,co2:96100,ch4:1,n2o:1.5},{k:'diesel',ncv:43.0,co2:74100,ch4:3,n2o:0.6},{k:'fo',ncv:40.4,co2:77400,ch4:3,n2o:0.6},{k:'gas',ncv:48.0,co2:56100,ch4:1,n2o:0.1}],
   proc:{clinker:0.52,ckd:1.02,bof:1.46,eaf:0.08},
   carbon:{usd:10,free:90},
   cbam:{eur:82.32,vn:0,mark:30},
-  io:{bfOre:1.37,bfCoal:0.78,bfLime:0.27,bfScrap:0.125,eafScrap:1.1,eafElec:0.45,ckFuel:3.3,ckMeal:1.55}};
+  io:{bfOre:1.37,bfCoal:0.78,bfLime:0.27,bfScrap:0.125,eafScrap:0.71,eafElec:0.64,ckFuel:3.3,ckMeal:1.55}};
 const GWP={AR5:{ch4:28,n2o:265},AR6:{ch4:27.9,n2o:273},AR4:{ch4:25,n2o:298}};
 const fuelN=k=>t('fu.'+k);
 let CFG=null;
 function mergeS(o){const S0=structuredClone(DEFAULTS);const r=Object.assign(S0,o||{});['fx','unc','proc','carbon','cbam','io'].forEach(k=>{r[k]=Object.assign({},DEFAULTS[k],(o&&o[k])||{});});if(o&&o.fx==null&&o.carbon&&o.carbon.fx)r.fx.usd=o.carbon.fx;if(!Array.isArray(r.fuels)||!r.fuels.length)r.fuels=structuredClone(DEFAULTS.fuels);r.fuels=r.fuels.map(f=>({k:f.k,ncv:+f.ncv,co2:+f.co2,ch4:+f.ch4,n2o:+f.n2o}));return r;}
 let S=mergeS(store.get('ct.settings'));
+if(S.grid===0.6592)S.grid=0.6187; // 2024 factor, CV 11232/BNNMT-BDKH 30/9/2026
+if(S.io.eafScrap===1.1&&S.io.eafElec===0.45){S.io.eafScrap=0.71;S.io.eafElec=0.64;}
 const saveS=()=>{store.set('ct.settings',S);applyTheme();};
 function applyTheme(){const r=document.documentElement;if(S.theme)r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme');r.lang=LANG;}
 applyTheme();
@@ -2468,7 +2470,7 @@ function SOURCES(){const m=DATA.meta||{};const nm=DATA.no2meta||{};const hasNo2=
    {k:'ct',n:CTV(),w:t('src.ct'),d:m.fetched,lic:'CC BY 4.0',com:'y',u:'https://climatetrace.org'},
    {k:'s5p',n:'Copernicus Sentinel-5P TROPOMI (NO2)',w:t('src.s5p'),d:hasNo2?(nm.fetched||m.fetched):null,st:hasNo2?'':t('src.s5pOff'),lic:t('src.lic.cop'),com:'y',u:'https://dataspace.copernicus.eu'},
    {k:'ipcc',n:'IPCC 2006 Guidelines',w:t('src.ipcc'),d:'2006',lic:t('src.lic.ref'),com:'ref',u:'https://www.ipcc-nggip.iges.or.jp/public/2006gl/'},
-   {k:'grid',n:t('src.gridN'),w:t('src.grid',{g:S.grid}),d:'2026-10-25',lic:t('src.lic.set'),com:'own',u:''},
+   {k:'grid',n:t('src.gridN'),w:t('src.grid',{g:S.grid}),d:'2026-09-30',lic:t('src.lic.ref'),com:'ref',u:'https://thuvienphapluat.vn/cong-van/Tai-nguyen-Moi-truong/Cong-van-11232-BNNMT-BDKH-2026-cong-bo-ket-qua-tinh-toan-He-so-phat-thai-cua-luoi-dien-Viet-Nam-2024-729812.aspx'},
    {k:'cbam',n:'EU CBAM (2023/956, 2025/2083, 2025/2620)',w:t('src.cbam'),d:'2026-10-25',lic:t('src.lic.ref'),com:'ref',u:'https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en'},
    {k:'tr',n:t('src.trN'),w:t('src.tr'),d:'2026-10-25',lic:t('src.lic.own'),com:'own',u:''},
    {k:'ne',n:'Natural Earth',w:t('src.ne'),d:'5.1',lic:t('src.lic.pd'),com:'y',u:'https://www.naturalearthdata.com'}];}
