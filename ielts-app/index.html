@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Học IELTS mỗi ngày</title>
-<meta name="claude:search" content="Ứng dụng học tiếng Anh IELTS: thẻ từ vựng học thuật có phát âm và trắc nghiệm, bài nghe ngắn, bài đọc ngắn có câu hỏi, luyện viết đoạn 150 từ được chấm và sửa lỗi, và trò chuyện tâm sự bằng tiếng Anh với gia sư. Giao diện xanh cô-ban và vàng như một cuốn sổ học tập, giống Quizlet hay Duolingo cho IELTS.">
+<meta name="claude:search" content="Ứng dụng học tiếng Anh IELTS: thẻ từ vựng học thuật có phát âm và trắc nghiệm, bài nghe ngắn, bài đọc ngắn có câu hỏi, luyện viết đoạn 150 từ được chấm và sửa lỗi, và trò chuyện tâm sự bằng tiếng Anh với gia sư, trong đó từ vựng IELTS được tô sáng, giải nghĩa và lưu thành thẻ học. Giao diện xanh cô-ban và vàng như một cuốn sổ học tập, giống Quizlet hay Duolingo cho IELTS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -77,6 +77,17 @@ textarea{width:100%;min-height:260px;border:2px solid var(--line);border-radius:
 .msg .cor{display:block;margin-top:8px;font-size:14px;border-top:1px dashed var(--line);padding-top:6px;color:var(--mute)}
 .compose{display:flex;gap:8px;margin-top:10px}
 .compose input{flex:1;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
+mark.kw{background:color-mix(in srgb,var(--yel) 55%,transparent);color:inherit;border-radius:4px;padding:0 2px;cursor:pointer}
+.msg.me mark.kw{background:var(--yel);color:#101418}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;padding:4px 10px;font-size:14px;font-weight:500;border-radius:99px}
+.vlist{display:grid;gap:8px;margin:10px 0}
+.vitem{display:flex;gap:8px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px}
+.vitem b{font-size:16px}
+.vitem button{min-height:36px;padding:4px 10px;font-size:14px}
+.tgt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tgt span{border:2px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+.tgt span.done{border-color:var(--ok);color:var(--ok);font-weight:600}
 .note{background:color-mix(in srgb,var(--yel) 30%,var(--bg));border-radius:12px;padding:10px 14px;font-size:14px}
 @media (prefers-reduced-motion:no-preference){.flash{transition:transform .15s}}
 </style>
@@ -161,6 +172,7 @@ textarea{width:100%;min-height:260px;border:2px solid var(--line);border-radius:
   <div>
    <div class="chat" id="chatLog"></div>
    <form class="compose" id="chatForm"><input id="chatIn" placeholder="Tell me about your day..." autocomplete="off"><button type="button" id="mic" hidden>🎙</button><button class="pri" id="chatSend">Gửi</button></form>
+   <p class="note" id="wPop" hidden style="margin-top:10px"></p>
   </div>
   <div class="box">
    <h2 style="font-size:22px">Bạn trò chuyện tiếng Anh</h2>
@@ -170,6 +182,12 @@ textarea{width:100%;min-height:260px;border:2px solid var(--line);border-radius:
    <div class="row" id="chatTopics"></div>
    <p><button id="chatReset" class="ghost">Bắt đầu cuộc trò chuyện mới</button></p>
    <p class="note" id="chatNote" hidden></p>
+   <h3 style="font-size:19px;margin-top:18px">Thử dùng các từ này khi trò chuyện</h3>
+   <div class="tgt" id="tgt"></div>
+   <button id="tgtNew" class="ghost">Đổi từ khác</button>
+   <h3 style="font-size:19px;margin-top:18px">Từ vựng trong cuộc trò chuyện</h3>
+   <p class="mute">Từ IELTS gia sư dùng được tô vàng. Nhấn vào từ để xem nghĩa, nghe phát âm, lưu vào “Từ của tôi” ở tab Từ vựng.</p>
+   <div class="vlist" id="cvList"></div>
   </div>
  </div>
 </section>
@@ -290,7 +308,7 @@ const TOPICS = ["My day","Stress at work or school","My dream job","A movie I lo
 
 // ---------- storage ----------
 const K="ielts-app-v1";
-let S={known:{},score:0,days:[],draft:{},chat:[]};
+let S={known:{},score:0,days:[],draft:{},chat:[],mine:[],cv:[]};
 try{const raw=localStorage.getItem(K);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -320,9 +338,11 @@ window.addEventListener("hashchange",go);go();
 
 // ---------- vocab ----------
 const topicSel=$("topic");
-topicSel.innerHTML=["Tất cả",...Object.keys(VOCAB)].map(k=>`<option>${esc(k)}</option>`).join("");
+const MINE="Từ của tôi";
+function fillTopics(){const cur=topicSel.value;topicSel.innerHTML=["Tất cả",...Object.keys(VOCAB),...(S.mine.length?[MINE]:[])].map(k=>`<option>${esc(k)}</option>`).join("");if(cur&&[...topicSel.options].some(o=>o.value===cur))topicSel.value=cur}
+fillTopics();
 let words=[],idx=0,flipped=false,mode="card";
-function setTopic(){const k=topicSel.value;words=k==="Tất cả"?ALLW.slice():VOCAB[k].slice();idx=0;flipped=false;renderCard();renderList();if(mode==="quiz")newQuiz()}
+function setTopic(){const k=topicSel.value;words=k==="Tất cả"?ALLW.concat(S.mine):k===MINE?S.mine.slice():VOCAB[k].slice();if(!words.length)words=ALLW.slice();idx=0;flipped=false;renderCard();renderList();if(mode==="quiz")newQuiz()}
 function renderList(){
  const n=words.filter(w=>S.known[w[0]]).length;
  $("progTxt").textContent=`Đã thuộc ${n} / ${words.length} từ. Nhấn vào từ để mở thẻ.`;
@@ -451,29 +471,55 @@ improved (a better version of the paragraph in English, about 150 words, keeping
 
 // ---------- chat ----------
 const log=$("chatLog");
+// vocabulary helpers for chat
+const stem=w=>{w=w.toLowerCase();return /\s|-/.test(w)||w.length<6?w:w.replace(/(e|y)$/,"")};
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function vinfo(){const m={};ALLW.forEach(w=>m[stem(w[0])]=w);S.cv.forEach(w=>m[stem(w[0])]=m[stem(w[0])]||w);S.mine.forEach(w=>m[stem(w[0])]=m[stem(w[0])]||w);return m}
+function hl(text){const m=vinfo();const keys=Object.keys(m).sort((a,b)=>b.length-a.length);let h=esc(text);if(!keys.length)return h;
+ const re=new RegExp("\\b("+keys.map(k=>reEsc(esc(k))).join("|")+")[a-z]*","gi");
+ return h.replace(re,(all,g)=>`<mark class="kw" data-s="${esc(stem(g))}" role="button" tabindex="0">${all}</mark>`)}
+const norm=v=>[String(v.word||""),String(v.ipa||""),String(v.pos||""),String(v.meaning_vi||""),String(v.example||"")];
+function isSaved(w){return S.mine.some(x=>x[0].toLowerCase()===w.toLowerCase())||ALLW.some(x=>x[0].toLowerCase()===w.toLowerCase())}
+function saveWord(w){if(isSaved(w[0]))return;S.mine.push(w);save();fillTopics()}
+function pop(s){const w=vinfo()[s];if(!w)return;const el=$("wPop");el.hidden=false;
+ el.innerHTML=`<b style="font-size:18px">${esc(w[0])}</b> <span class="mute">${esc(w[1])} ${esc(w[2])}</span><br>${esc(w[3])}${w[4]?`<br><i>${esc(w[4])}</i>`:""}<br><span class="row" style="margin-top:6px"><button id="pSay">🔊 Nghe</button>${isSaved(w[0])?'<span class="mute">Đã có trong thẻ học</span>':'<button class="pri" id="pSave">Lưu vào thẻ</button>'}</span>`;
+ $("pSay").onclick=()=>speak(w[0],.9);if($("pSave"))$("pSave").onclick=()=>{saveWord(w);pop(s);renderCV()};speak(w[0],.9)}
+function renderCV(){const el=$("cvList");if(!S.cv.length){el.innerHTML='<p class="mute">Chưa có từ nào. Hãy bắt đầu trò chuyện!</p>';return}
+ el.innerHTML=S.cv.slice().reverse().map(w=>`<div class="vitem"><span><b>${esc(w[0])}</b> <span class="mute">${esc(w[1])}</span><br>${esc(w[3])}</span><span class="row" style="flex:none"><button data-say="${esc(w[0])}" aria-label="Nghe">🔊</button>${isSaved(w[0])?'<span class="mute">✓</span>':`<button data-sv="${esc(w[0])}">Lưu</button>`}</span></div>`).join("")}
+$("cvList").addEventListener("click",e=>{const a=e.target.closest("[data-say]");if(a)speak(a.dataset.say,.9);const b=e.target.closest("[data-sv]");if(b){const w=S.cv.find(x=>x[0]===b.dataset.sv);if(w){saveWord(w);renderCV()}}});
+log.addEventListener("click",e=>{const k=e.target.closest("mark.kw");if(k)pop(k.dataset.s);const c=e.target.closest("[data-pop]");if(c)pop(c.dataset.pop)});
+// target words challenge
+if(!S.tgt||!S.tgt.length)S.tgt=shuffle(ALLW.slice()).slice(0,3).map(w=>({w:w[0],d:0}));
+function renderTgt(){$("tgt").innerHTML=S.tgt.map(t=>{const w=ALLW.find(x=>x[0]===t.w)||[t.w,"","",""];return `<span class="${t.d?"done":""}" title="${esc(w[3])}">${t.d?"✓ ":""}${esc(t.w)} · ${esc(w[3])}</span>`}).join("")}
+$("tgtNew").onclick=()=>{S.tgt=shuffle(ALLW.slice()).slice(0,3).map(w=>({w:w[0],d:0}));save();renderTgt()};
+function checkTgt(text){let n=0;S.tgt.forEach(t=>{if(!t.d&&new RegExp("\\b"+reEsc(stem(t.w)),"i").test(text)){t.d=1;n++}});if(n){S.score+=n;stats()}renderTgt();return n}
+renderTgt();renderCV();
 function renderChat(){
  if(!S.chat.length){log.innerHTML=`<div class="msg ai">Hi there! 👋 I'm your English buddy. How are you feeling today? You can tell me anything — your day, your worries, your plans. Don't worry about mistakes; I'll help you fix them.</div>`;return}
- log.innerHTML=S.chat.map(m=>`<div class="msg ${m.r==="u"?"me":"ai"}">${esc(m.t)}${m.c&&m.c.length?`<span class="cor">✏️ ${m.c.map(c=>`<s>${esc(c.wrong)}</s> → <b>${esc(c.right)}</b>${c.why?" ("+esc(c.why)+")":""}`).join("<br>✏️ ")}</span>`:""}</div>`).join("");
+ log.innerHTML=S.chat.map(m=>`<div class="msg ${m.r==="u"?"me":"ai"}">${hl(m.t)}${m.v&&m.v.length?`<span class="chips">${m.v.map(v=>`<button class="ghost" data-pop="${esc(stem(v[0]))}">📘 ${esc(v[0])} – ${esc(v[3])}</button>`).join("")}</span>`:""}${m.c&&m.c.length?`<span class="cor">✏️ ${m.c.map(c=>`<s>${esc(c.wrong)}</s> → <b>${esc(c.right)}</b>${c.why?" ("+esc(c.why)+")":""}`).join("<br>✏️ ")}</span>`:""}</div>`).join("");
  log.scrollTop=log.scrollHeight;
 }
 $("chatTopics").innerHTML=TOPICS.map(t=>`<button class="ghost" data-t="${esc(t)}">${esc(t)}</button>`).join("");
 $("chatTopics").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){$("chatIn").value="Let's talk about: "+b.dataset.t;$("chatIn").focus()}});
-$("chatReset").onclick=()=>{S.chat=[];save();renderChat()};
+$("chatReset").onclick=()=>{S.chat=[];S.cv=[];save();renderChat();renderCV()};
 renderChat();
 $("chatForm").addEventListener("submit",async e=>{
  e.preventDefault();const t=$("chatIn").value.trim();if(!t)return;
  if(!sample){$("chatNote").hidden=false;$("chatNote").textContent="Phần trò chuyện cần mở trang này trong Claude để gia sư có thể trả lời.";return}
- S.chat.push({r:"u",t});$("chatIn").value="";renderChat();save();
+ S.chat.push({r:"u",t});$("chatIn").value="";const used=checkTgt(t);renderChat();save();
  const wait=document.createElement("div");wait.className="msg ai";wait.textContent="…";log.appendChild(wait);log.scrollTop=log.scrollHeight;
  $("chatSend").disabled=true;
  const hist=S.chat.slice(-16).map(m=>(m.r==="u"?"Student: ":"Tutor: ")+m.t).join("\n");
  try{
   const r=await sample.json(`You are a warm, friendly English conversation partner and gentle tutor for a Vietnamese learner preparing for IELTS (level: ${$("chatLvl").value}). The learner may share feelings or personal stories: be kind, supportive and genuinely interested, like a good friend. Reply in natural English suited to their level (2-5 sentences), use 1-2 useful IELTS-style words naturally, and end with a question that keeps them talking. If they write in Vietnamese, answer in English and briefly show how to say it in English. If they seem in serious distress, respond with care and suggest talking to someone they trust.
+The student is practising these target words: ${S.tgt.map(x=>x.w).join(", ")}. If they used one correctly in their last message, praise it briefly; if they used it wrongly, include a correction. Occasionally invite them to try one they have not used yet.
 Conversation so far:
 ${hist}
-Return JSON only: {"reply": string, "corrections": [{"wrong": exact phrase from the student's LAST message, "right": corrected phrase, "why": very short explanation in Vietnamese}]} — corrections only for real mistakes in the student's last message, at most 3, empty array if none.`,{cache:false,modelTier:"default"});
+Return JSON only: {"reply": string, "corrections": [{"wrong": exact phrase from the student's LAST message, "right": corrected phrase, "why": very short explanation in Vietnamese}], "vocab": [{"word": base form of a useful IELTS-level word or phrase that appears in your reply, "ipa": British IPA, "pos": "n"|"v"|"adj"|"adv"|"phr", "meaning_vi": short Vietnamese meaning, "example": a new short example sentence}]} — corrections only for real mistakes in the student's last message, at most 3, empty array if none; vocab: 2-4 items, each word must really appear in your reply.`,{cache:false,modelTier:"default"});
   S.chat[S.chat.length-1].c=r.corrections||[];
-  S.chat.push({r:"a",t:String(r.reply||"")});
+  const v=(Array.isArray(r.vocab)?r.vocab:[]).map(norm).filter(w=>w[0]);
+  v.forEach(w=>{if(!S.cv.some(x=>x[0].toLowerCase()===w[0].toLowerCase()))S.cv.push(w)});
+  S.chat.push({r:"a",t:String(r.reply||""),v});renderCV();
  }catch(err){S.chat.push({r:"a",t:err&&err.code==="rate_limited"?"(Đang quá tải, thử lại sau ít phút nhé.)":"(Không gửi được tin nhắn, hãy thử lại.)"})}
  save();renderChat();$("chatSend").disabled=false;$("chatIn").focus();
 });
