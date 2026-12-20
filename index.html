@@ -1902,8 +1902,24 @@ RENDER.inventory=function(){
   $('kPasteBtn').onclick=()=>{$('kPasteBox').hidden=!$('kPasteBox').hidden;};$('kPasteGo').onclick=()=>kIngest($('kPaste').value);
   $('kFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>kIngest(String(rd.result));rd.readAsText(f);};
   $('kCsv').onclick=kCsv;$('kReport').onclick=kReport;$('kDoc').onclick=kDoc;
-  $('kToCbam').onclick=()=>{const L2=INV.last;if(!L2||!L2.R.prod)return toast(t('inv.noData'));if(L2.a.s==='electricity-generation')return toast(t('inv.cbamNo'));CB.fac=L2.a.id;CB.dir=L2.R.s1/L2.R.prod;CB.elec=L2.rows.reduce((s,r)=>s+((r&&r.buy)||0),0)/L2.R.prod;show('cbam');};
+  $('kToCbam').onclick=()=>{const L2=INV.last;if(!L2||!L2.R.prod)return toast(t('inv.noData'));if(L2.a.s==='electricity-generation')return toast(t('inv.cbamNo'));CB.fac=L2.a.id;CB.split=kCbamSplit(L2.a,L2.R);CB.dir=CB.split.dir/L2.R.prod;CB.elec=L2.rows.reduce((s,r)=>s+((r&&r.buy)||0),0)/L2.R.prod;show('cbam');};
 };
+// CBAM classification of inventory sources. Same inputs as the facility inventory, different categories:
+// purchased heat is scope 2 in the inventory (Circular 38/2023/TT-BCT) but, when consumed in producing CBAM goods,
+// its emissions count as DIRECT embedded emissions (Regulation (EU) 2023/956, Art. 3(21)).
+// For cement and iron/steel, Annex I covers CO2 only, so CH4, N2O, HFC and SF6 are left out of SEE.
+function kCbamSplit(a,R){const rows=[];let dir=0,ind=0;
+ R.src.forEach(s=>{let cb,val=0,why;
+  if(s.cat==='stat'){cb='dir';val=s.co2;why=s.ch4||s.n2o?LV('Chỉ lấy CO2; CH4, N2O không thuộc Phụ lục I với thép, xi măng','CO2 only; CH4 and N2O are outside Annex I for steel and cement'):'';}
+  else if(s.cat==='proc'){cb='dir';val=s.co2;why='';}
+  else if(s.cat==='steam'){cb='dir';val=s.co2;why=LV('Nhiệt dùng trong sản xuất là phát thải trực tiếp, Điều 3(21) Quy định (EU) 2023/956','Heat consumed in production is a direct emission, Art. 3(21) of Regulation (EU) 2023/956');}
+  else if(s.cat==='elec'){cb=a.s==='cement'?'ind':'none';val=a.s==='cement'?s.e:0;why=a.s==='cement'?LV('Gián tiếp; tính vào SEE của xi măng','Indirect; counted in cement SEE'):LV('Gián tiếp; không tính vào nghĩa vụ CBAM của thép','Indirect; not charged for steel');}
+  else if(s.cat==='fug'){cb='none';why=LV('HFC, SF6 không thuộc Phụ lục I với thép, xi măng','HFC and SF6 are outside Annex I for steel and cement');}
+  else if(s.cat==='mob'){cb='none';why=LV('Chưa tính: cần xác nhận ranh giới hệ thống theo Quy định thực thi (EU) 2025/2547','Left out: system boundary to be confirmed under Implementing Regulation (EU) 2025/2547');}
+  else {cb='none';why='';}
+  if(cb==='dir')dir+=val;else if(cb==='ind')ind+=val;
+  rows.push({lab:s.lab,inv:s.scope,e:s.e,cb,val,why});});
+ return {fac:a.id,prod:R.prod,dir,ind,rows,s1:R.s1,s2:R.s2};}
 function kTab(k){INV.tab=k;document.querySelectorAll('#kTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('[data-kp]').forEach(p=>{p.hidden=p.dataset.kp!==k;});
   if(k==='other')kOther();else if(k==='prof')kProf();else if(k==='fac')kFacT();else if(k==='ev')kEv();else if(k==='res')kRes();else if(k==='qa')kQa();}
 function kTable(){const a=byId(INV.fac),cols=KCOLS[a.s],rows=kRows(),MN=MONTHS();const dis=kLocked()?'disabled':'';
@@ -2203,15 +2219,20 @@ RENDER.cbam=function(){
    ${inp('bEur',t('cb.eur'),c.eur)}${inp('bFx',t('cb.fx'),S.fx.eur,1)}${inp('bVn',t('cb.vn'),c.vn)}<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="bDed" ${CB.ded?'checked':''}> ${t('cb.ded')}</label></div>
    <div class="toolbar" style="margin-top:12px"><button class="btn" id="bSample">${t('cb.sample')}</button><button class="btn" id="bCsv">${t('exportCsv')}</button><span class="note">${CB.dir!=null?t('cb.srcInv'):t('cb.srcSat')}</span></div><p class="note" style="margin-top:8px">${t('cb.dvN')}</p></div>
    <div class="card"><h2 id="bT">${t('cb.T')}</h2><p class="cap" id="bC"></p><div id="bKpi"></div><div id="bChart"></div></div></div>
-   <div class="card" style="margin-top:16px"><h2>${t('cb.tbl')}</h2><div class="tablewrap" style="max-height:none;margin-top:8px"><table id="bTbl"></table></div><p class="note" style="margin-top:8px">${t('cb.note')}</p></div>`;
+   ${cbSplitHtml(a)}<div class="card" style="margin-top:16px"><h2>${t('cb.tbl')}</h2><div class="tablewrap" style="max-height:none;margin-top:8px"><table id="bTbl"></table></div><p class="note" style="margin-top:8px">${t('cb.note')}</p></div>`;
   bCompute();
-  $('bFac').onchange=e=>{CB.fac=e.target.value;CB.dir=null;CB.elec=null;CB.vol=null;CB.dv=null;CB.bm=null;RENDER.cbam();};
+  $('bFac').onchange=e=>{CB.fac=e.target.value;CB.dir=null;CB.split=null;CB.elec=null;CB.vol=null;CB.dv=null;CB.bm=null;RENDER.cbam();};
   $('v-cbam').oninput=e=>{const x=e.target,v=parseFloat(x.value),f=isFinite(v)?v:null;const m={bVol:'vol',bDir:'dir',bElec:'elec',bDv:'dv',bBm:'bm',bCscf:'cscf'};
     if(m[x.id])CB[m[x.id]]=f;else if(x.id==='bEur'&&v>=0){S.cbam.eur=v;saveS();}else if(x.id==='bFx'&&v>0){S.fx.eur=v;saveS();}else if(x.id==='bVn'&&v>=0){S.cbam.vn=v;saveS();}else if(x.id==='bDed'){CB.ded=x.checked;}else return;bCompute();};
   $('bDed').onchange=e=>{CB.ded=e.target.checked;bCompute();};
   $('bSample').onclick=()=>{CB.vol=Math.round((a.act||0)*0.05/1000)*1000;$('bVol').value=CB.vol;bCompute();toast(t('cb.sampleMsg'));};
   $('bCsv').onclick=()=>{const L2=CB.last;if(!L2||!L2.vol)return toast(t('cb.noVol'));const csv=['year,cbam_factor_pct,markup_pct,certificates_actual_t,cost_actual_eur,certificates_default_t,cost_default_eur,difference_eur,method,status'].concat(L2.rows.map(r=>[r.y,100-r.p,r.mk,Math.round(r.cA),Math.round(r.eA),r.cD==null?'':Math.round(r.cD),r.eD==null?'':Math.round(r.eD),r.eD==null?'':Math.round(r.eD-r.eA),L2.bmOk?'benchmark':'approximate','unverified'].join(','))).join('\n');saveFile('cbam-'+slug(shortName(L2.a.n))+'.csv',csv,'text/csv');};
 };
+function cbSplitHtml(a){const S2=CB.split;if(!S2||S2.fac!==a.id)return '';const nm={dir:LV('Trực tiếp','Direct'),ind:LV('Gián tiếp','Indirect'),none:LV('Không tính','Not counted')};
+ return `<div class="card" style="margin-top:16px" id="bSplit"><h2>${LV('Phân loại nguồn: kiểm kê và CBAM','Source classification: inventory vs CBAM')}</h2><p class="cap">${LV('Cùng một bộ số liệu đầu vào, nhưng mỗi loại báo cáo xếp nguồn khác nhau. Kiểm kê cơ sở theo Thông tư 38/2023/TT-BCT; CBAM theo Quy định (EU) 2023/956.','One set of inputs, classified differently for each report. Facility inventory under Circular 38/2023/TT-BCT; CBAM under Regulation (EU) 2023/956.')}</p>
+ <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>${LV('Nguồn','Source')}</th><th class="n">${LV('Kiểm kê, t CO2e','Inventory, t CO2e')}</th><th>${LV('Phạm vi kiểm kê','Inventory scope')}</th><th>CBAM</th><th class="n">${LV('Tính vào CBAM, t CO2','Counted for CBAM, t CO2')}</th><th>${LV('Lý do','Reason')}</th></tr></thead><tbody>${S2.rows.map(r=>`<tr style="cursor:default"><td>${esc(r.lab)}</td><td class="n">${nf(r.e,1)}</td><td>${r.inv===1?LV('Phạm vi 1','Scope 1'):LV('Phạm vi 2','Scope 2')}</td><td>${nm[r.cb]}</td><td class="n">${r.cb==='none'?'':nf(r.val,1)}</td><td style="white-space:normal;min-width:220px" class="note">${esc(r.why||'')}</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td><b>${LV('Cộng','Total')}</b></td><td class="n"><b>${nf(S2.s1+S2.s2,1)}</b></td><td>${LV('PV1','S1')} ${nf(S2.s1,0)} · ${LV('PV2','S2')} ${nf(S2.s2,0)}</td><td></td><td class="n"><b>${nf(S2.dir,1)}</b> ${LV('trực tiếp','direct')}${S2.ind?` · ${nf(S2.ind,1)} ${LV('gián tiếp','indirect')}`:''}</td><td class="note">${LV('Chia cho sản lượng','Divided by output')} ${nf(S2.prod,0)} t = ${nfx(S2.dir/S2.prod,4)} t CO2/t</td></tr></tfoot></table></div>
+ <p class="note" style="margin-top:8px">${LV('Bảng này để chuẩn bị số liệu, không thay cho mẫu CBAM Operator\u2019s Emissions Report của Ủy ban châu Âu (công bố ngày 18/12/2026) và không thay bước thẩm định.','For data preparation only; it does not replace the European Commission\u2019s CBAM Operator\u2019s Emissions Report template (published 18 Dec 2026) or verification.')}</p></div>`;}
 function bCompute(){const a=byId(CB.fac);const vol=CB.vol||0;const dir=parseFloat($('bDir').value)||0;const elec=a.s==='cement'&&$('bElec')?(parseFloat($('bElec').value)||0):0;const c=S.cbam;
   const see=dir+elec*S.grid;const bmOk=CB.bm!=null&&CB.bm>0;const cscf=CB.cscf??1;const ded=CB.ded&&c.vn>0;
   const rows=CBAM_PATH.map(([y,p])=>{const cf=(100-p)/100;const mk=CBAM_MARK(y);

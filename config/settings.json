@@ -2,7 +2,7 @@
   "match": 20,
   "unit": "Mt",
   "gwp": "AR5",
-  "grid": 0.6592,
+  "grid": 0.6187,
   "theme": "",
   "unc": {
     "very high": 10,
@@ -98,8 +98,8 @@
     "bfCoal": 0.78,
     "bfLime": 0.27,
     "bfScrap": 0.125,
-    "eafScrap": 1.1,
-    "eafElec": 0.45,
+    "eafScrap": 0.71,
+    "eafElec": 0.64,
     "ckFuel": 3.3,
     "ckMeal": 1.55
   },
