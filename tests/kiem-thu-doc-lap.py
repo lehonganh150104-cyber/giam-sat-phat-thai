@@ -7,7 +7,8 @@ import json, math, sys
 
 d = json.load(open(sys.argv[1], encoding='utf-8'))
 GWP = {'AR5': (28, 265), 'AR6': (27.9, 273)}
-FUEL = {'bituminous': (25.8, 94600, 1, 1.5), 'fo': (40.4, 77400, 3, 0.6)}   # TJ/kt, kg CO2/TJ, kg CH4/TJ, kg N2O/TJ
+FUEL = {'bituminous': (25.8, 94600, 1, 1.5), 'fo': (40.4, 77400, 3, 0.6)}   # TJ/kt, kg CO2/TJ, kg CH4/TJ, kg N2O/TJ (Bảng 2.2, nhiệt điện)
+CH4_MFG = {'bituminous': 10}   # Bảng 2.3, xi măng và thép
 GRID, STEAM_EF = 0.6187, 0.07
 rows = []
 
@@ -15,8 +16,9 @@ def chk(case, item, web, exp, tol=1e-6):
     ok = abs(web - exp) <= tol * max(1, abs(exp))
     rows.append({'ca': case, 'muc': item, 'web': web, 'ky_vong': exp, 'dat': ok})
 
-def fuel(k, t, gwp='AR5'):
+def fuel(k, t, gwp='AR5', mfg=True):
     ncv, c, m, n = FUEL[k]; tj = t / 1000 * ncv
+    if mfg: m = CH4_MFG.get(k, m)
     co2, ch4, n2o = tj * c / 1000, tj * m / 1000, tj * n / 1000
     g = GWP[gwp]; return co2, ch4, n2o, co2 + ch4 * g[0] + n2o * g[1]
 
@@ -65,6 +67,8 @@ chk('B', 'CBAM gián tiếp của thép (không tính)', cB['split']['ind'], 0)
 # Ca C: nhiệt điện than, có hai tháng lỗi cố ý
 cC = d['calc']['C']; hr0 = 150000 / 1000 * 25.8 * 1e6 / 300000
 chk('C', 'Suất hao nhiệt tháng 1, kJ/kWh', cC['hr'][0], hr0)
+qC = 150000 * 10 + round(150000 * 1.45) + 150
+chk('C', 'Than nhiệt điện (CH4 theo Bảng 2.2), t CO2e', {s['id']: s for s in cC['src']}['bituminous']['e'], fuel('bituminous', qC, mfg=False)[3])
 fl = cC['flags']
 chk('C', 'Cờ nghi sai đơn vị ở tháng 9', float(['bad', 8] in fl), 1.0)
 chk('C', 'Cờ bất thường cường độ ở tháng 4', float(['warn', 3] in fl), 1.0)
@@ -78,8 +82,7 @@ for key, E, O in (('quota1', 12e6, 0), ('quota2', 12e6, 5e5), ('quota3', 15e6, 3
 chk('E', 'Cảnh báo vượt 30% hạn ngạch', float(d['quota3']['warn']), 1.0)
 
 # Ca F: quy đổi 1.000 t than bitum
-co2, ch4, n2o, e = fuel('bituminous', 1000)
-cv = dict(d['conv']); chk('F', 'CO2e AR5 của 1.000 t than bitum, t', num(cv['CO2e (AR5)'].split()[0]), round(e, 1), 1e-9)
+cv = dict(d['conv']); chk('F', 'CO2e AR5 của 1.000 t than bitum (hệ số nhiệt điện), t', num(cv['CO2e (AR5)'].split()[0]), round(fuel('bituminous', 1000, mfg=False)[3], 1), 1e-9)
 
 # Ca G: chỉ số ζ = ln(kiểm kê/ước tính) / căn(σ_ước tính² + σ_doanh nghiệp²), σ = ln(1+U/100)/1,96
 g = d['check']; s1 = math.log(1 + g['u'] / 100) / 1.96; s2 = math.log(1 + g['zRep'] / 100) / 1.96
