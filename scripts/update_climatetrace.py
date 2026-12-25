@@ -136,7 +136,7 @@ def main():
                         "ef": num(s.get("EmissionsFactor")), "emissions_t_co2e": e or 0,
                         "owner": owners[0].get("CompanyName", "") if owners else "",
                         "rank2025": ranks.get("2025") if isinstance(ranks, dict) else None,
-                        "conf_co2": conf(a, 2025) or conf(a, c["baseYear"]),
+                        "conf_co2": conf(a, c["baseYear"]) or conf(a, 2025),  # mức tin cậy của đúng năm gốc trước
                     }
     # bỏ cơ sở không phát thải hoặc thiếu tọa độ
     kept = [a for a in assets.values() if (a["emissions_t_co2e"] or 0) > 0 and a["lon"] is not None]
