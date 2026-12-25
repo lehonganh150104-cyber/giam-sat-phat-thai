@@ -46,7 +46,7 @@ await p.fill('#bBm','0.666');await p.dispatchEvent('#bBm','input');await p.waitF
 out.cbamBm=await readTbl();
 await p.fill('#bEfEl','0.70');await p.dispatchEvent('#bEfEl','input');await p.waitForTimeout(300);
 out.cbamEf=await readTbl();
-await p.locator('#bSplit').screenshot({path:'/home/claude/work/t/split2.png'});
+await p.locator('#bSplit').screenshot({path:process.env.SHOT||'bang-phan-loai.png'});
 
 // Ca E: trang Hạn ngạch, cơ sở THERMAL-04, năm 2025
 await p.evaluate(()=>show('quota'));await p.waitForTimeout(700);
