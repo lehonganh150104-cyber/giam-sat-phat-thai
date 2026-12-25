@@ -6,7 +6,7 @@ sửa đổi bởi Nghị định 119/2025/NĐ-CP, điểm a khoản 8 Điều 1
 import json, math, sys
 
 d = json.load(open(sys.argv[1], encoding='utf-8'))
-GWP = {'AR5': (28, 265), 'AR6': (27.0, 273)}
+GWP = {'AR5': (28, 265), 'AR6': (27.9, 273)}
 FUEL = {'bituminous': (25.8, 94600, 1, 1.5), 'fo': (40.4, 77400, 3, 0.6)}   # TJ/kt, kg CO2/TJ, kg CH4/TJ, kg N2O/TJ
 GRID, STEAM_EF = 0.6187, 0.07
 rows = []
@@ -52,7 +52,7 @@ for r in d['cbamBm']['last']:
 see2 = dirE / prod + 9000 * 12 / prod * 0.70
 r = d['cbamEf']['last'][0]; chk('A', 'Chứng chỉ 2026, hệ số điện CBAM 0,70', r['cA'], 10000 * max(0, see2 - 0.666 * 0.975), 1e-6)
 chk('A', 'Tiền chứng chỉ 2026, EUR', d['cbamApprox']['last'][0]['eA'], d['cbamApprox']['last'][0]['cA'] * 82.32)
-# AR6: CH4 27,0 và N2O 273
+# AR6: CH4 27,9 (đốt nhiên liệu, theo GHGMI) và N2O 273
 chk('A', 'Than bitum theo AR6, t CO2e', {s['id']: s for s in d['calc']['A_AR6']['src']}['bituminous']['e'], fuel('bituminous', 108000, 'AR6')[3])
 
 # Ca B: thép lò cao lò thổi

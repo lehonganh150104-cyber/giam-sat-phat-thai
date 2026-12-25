@@ -1323,8 +1323,8 @@ const DEFAULTS={match:20,zRep:10,uncB:100,sgMax:0.7,unit:'Mt',gwp:'AR5',grid:0.6
   carbon:{usd:10,free:90},
   cbam:{eur:82.32,vn:0,mark:30},
   io:{bfOre:1.37,bfCoal:0.78,bfLime:0.27,bfScrap:0.125,eafScrap:0.71,eafElec:0.64,ckFuel:3.3,ckMeal:1.55}};
-// AR6 CH4: 27.0 (non-fossil, also used for fossil combustion) per AR6 WGI Table 7.15 and the GHG Protocol GWP table (Aug 2024); 29.8 applies to fossil fugitive and process CH4
-const GWP={AR5:{ch4:28,n2o:265},AR6:{ch4:27.0,n2o:273},AR4:{ch4:25,n2o:298}};
+// AR6 CH4 27.9 for combustion (GHGMI recommendation, AR6 WGI Table 7.SM.7); the GHG Protocol table (Aug 2024) lists 27.0 for non-fossil CH4. Expert confirmation pending; default set is AR5.
+const GWP={AR5:{ch4:28,n2o:265},AR6:{ch4:27.9,n2o:273},AR4:{ch4:25,n2o:298}};
 const fuelN=k=>t('fu.'+k);
 let CFG=null;
 function mergeS(o){const S0=structuredClone(DEFAULTS);const r=Object.assign(S0,o||{});['fx','unc','proc','carbon','cbam','io'].forEach(k=>{r[k]=Object.assign({},DEFAULTS[k],(o&&o[k])||{});});if(o&&o.fx==null&&o.carbon&&o.carbon.fx)r.fx.usd=o.carbon.fx;if(!Array.isArray(r.fuels)||!r.fuels.length)r.fuels=structuredClone(DEFAULTS.fuels);r.fuels=r.fuels.map(f=>({k:f.k,ncv:+f.ncv,co2:+f.co2,ch4:+f.ch4,n2o:+f.n2o}));return r;}
